@@ -125,16 +125,16 @@ REACT_APP_WEBSOCKET_URL=<WebSocketUrl from CDK output>
 
 Build and deploy frontend:
 
+From the `frontend` directory:
+
 ```bash
 npm run build
+```
 
-# Upload to S3
-aws s3 sync build/ s3://<FrontendBucketName from CDK output>
+Then from the `cdk` directory:
 
-# Invalidate CloudFront cache
-aws cloudfront create-invalidation \
-  --distribution-id <CloudFront Distribution ID> \
-  --paths "/*"
+```bash
+cdk deploy
 ```
 
 ### 7. Create Initial User
