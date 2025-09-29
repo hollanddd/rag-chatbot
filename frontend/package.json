@@ -12,8 +12,10 @@
     "web-vitals": "^3.5.0"
   },
   "scripts": {
+    "dev": "dotenv -e ./.env -- react-scripts start",
     "start": "react-scripts start",
     "build": "react-scripts build",
+    "build:local": "dotenv -e ./.env -- react-scripts build",
     "test": "react-scripts test",
     "eject": "react-scripts eject"
   },
@@ -38,6 +40,7 @@
   "devDependencies": {
     "@types/node": "^20.11.0",
     "@types/react": "^18.2.0",
-    "@types/react-dom": "^18.2.0"
+    "@types/react-dom": "^18.2.0",
+    "dotenv-cli": "^10.0.0"
   }
 }
