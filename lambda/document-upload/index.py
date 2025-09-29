@@ -1,13 +1,14 @@
 import json
 import os
 import boto3
+from botocore.config import Config
 import uuid
 from datetime import datetime, timedelta
 
 DOCUMENTS_BUCKET = os.environ['DOCUMENTS_BUCKET']
 DOCUMENTS_TABLE = os.environ['DOCUMENTS_TABLE']
 
-s3_client = boto3.client('s3')
+s3_client = boto3.client('s3', config=Config(signature_version='s3v4'))
 dynamodb = boto3.resource('dynamodb')
 documents_table = dynamodb.Table(DOCUMENTS_TABLE)
 
@@ -51,12 +52,12 @@ def handler(event, context):
         s3_key = f"uploads/{user_id}/{document_id}/{file_name}"
 
         # Generate presigned URL for upload
+        # Note: We don't include ContentType in presigned URL params to avoid signature mismatch
         presigned_url = s3_client.generate_presigned_url(
             'put_object',
             Params={
                 'Bucket': DOCUMENTS_BUCKET,
-                'Key': s3_key,
-                'ContentType': content_type
+                'Key': s3_key
             },
             ExpiresIn=3600  # URL expires in 1 hour
         )

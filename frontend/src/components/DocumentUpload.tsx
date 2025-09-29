@@ -32,6 +32,11 @@ const DocumentUpload: React.FC<DocumentUploadProps> = ({ apiUrl, token, onUpload
   const handleUpload = async () => {
     if (!selectedFile) return;
 
+    if (!token) {
+      setError('Not authenticated. Please wait or refresh the page.');
+      return;
+    }
+
     setUploading(true);
     setProgress(0);
     setError(null);
@@ -52,17 +57,17 @@ const DocumentUpload: React.FC<DocumentUploadProps> = ({ apiUrl, token, onUpload
       });
 
       if (!response.ok) {
-        throw new Error('Failed to get upload URL');
+        const errorText = await response.text();
+        console.error('Upload URL request failed:', response.status, errorText);
+        throw new Error(`Failed to get upload URL: ${response.status} ${errorText}`);
       }
 
       const { uploadUrl, documentId } = await response.json();
 
       // Step 2: Upload file to S3
+      // Don't include Content-Type header to avoid presigned URL signature mismatch
       const uploadResponse = await fetch(uploadUrl, {
         method: 'PUT',
-        headers: {
-          'Content-Type': selectedFile.type
-        },
         body: selectedFile
       });
 

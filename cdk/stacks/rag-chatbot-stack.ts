@@ -33,6 +33,18 @@ export class RagChatbotStack extends cdk.Stack {
           noncurrentVersionExpiration: cdk.Duration.days(90),
         },
       ],
+      cors: [
+        {
+          allowedMethods: [
+            s3.HttpMethods.GET,
+            s3.HttpMethods.PUT,
+            s3.HttpMethods.POST,
+          ],
+          allowedOrigins: ["*"],
+          allowedHeaders: ["*"],
+          exposedHeaders: ["ETag"],
+        },
+      ],
       removalPolicy: cdk.RemovalPolicy.DESTROY,
     });
 
