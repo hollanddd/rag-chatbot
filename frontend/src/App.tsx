@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Amplify } from 'aws-amplify';
+import { fetchAuthSession } from 'aws-amplify/auth';
 import { withAuthenticator } from '@aws-amplify/ui-react';
 import '@aws-amplify/ui-react/styles.css';
 import ChatInterface from './components/ChatInterface';
@@ -34,14 +35,23 @@ function App({ signOut, user }: any) {
   const [messages, setMessages] = useState<Message[]>([]);
   const [isConnected, setIsConnected] = useState(false);
   const [sessionId] = useState(() => `session-${Date.now()}`);
+  const [userToken, setUserToken] = useState<string>('');
   const wsService = useRef<WebSocketService | null>(null);
 
   useEffect(() => {
-    // Initialize WebSocket connection
+    // Initialize WebSocket connection and get user token
     const initWebSocket = async () => {
       try {
-        const session = await user.getSession();
-        const token = session.getIdToken().getJwtToken();
+        const session = await fetchAuthSession();
+        const token = session.tokens?.idToken?.toString();
+
+        if (!token) {
+          console.error('No ID token found in session:', session);
+          throw new Error('No ID token found');
+        }
+
+        // Store token for other components
+        setUserToken(token);
 
         wsService.current = new WebSocketService(
           process.env.REACT_APP_WEBSOCKET_URL!,
@@ -143,7 +153,7 @@ function App({ signOut, user }: any) {
         <aside className="sidebar">
           <DocumentUpload
             apiUrl={process.env.REACT_APP_REST_API_URL!}
-            token={user.signInUserSession.idToken.jwtToken}
+            token={userToken}
             onUploadComplete={handleUploadComplete}
           />
         </aside>
@@ -155,6 +165,7 @@ function App({ signOut, user }: any) {
             isConnected={isConnected}
           />
         </section>
+
       </main>
     </div>
   );
