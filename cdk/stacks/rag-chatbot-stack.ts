@@ -45,11 +45,6 @@ export class RagChatbotStack extends cdk.Stack {
       autoDeleteObjects: true,
     });
 
-    new s3deploy.BucketDeployment(this, "DeployFrontend", {
-      sources: [s3deploy.Source.asset("../frontend/build")],
-      destinationBucket: frontendBucket,
-    });
-
     // ==================== DATABASE LAYER ====================
 
     // DynamoDB table for chat history
@@ -553,6 +548,12 @@ export class RagChatbotStack extends cdk.Stack {
       priceClass: cloudfront.PriceClass.PRICE_CLASS_100,
     });
 
+    new s3deploy.BucketDeployment(this, "DeployFrontend", {
+      sources: [s3deploy.Source.asset("../frontend/build")],
+      destinationBucket: frontendBucket,
+      distribution,
+      distributionPaths: ["/*"],
+    });
     // ==================== OUTPUTS ====================
 
     new cdk.CfnOutput(this, "UserPoolId", {
