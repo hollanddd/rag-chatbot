@@ -125,7 +125,7 @@ export class RagChatbotStack extends cdk.Stack {
                 Resource: [`collection/${vectorCollection.name}`],
               },
             ],
-            AllowFromPublic: false,
+            AllowFromPublic: true,
           },
         ]),
       },
