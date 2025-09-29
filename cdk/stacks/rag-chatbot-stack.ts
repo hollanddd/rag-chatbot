@@ -276,7 +276,16 @@ export class RagChatbotStack extends cdk.Stack {
       functionName: "rag-chatbot-document-processor",
       runtime: lambda.Runtime.PYTHON_3_12,
       handler: "index.handler",
-      code: lambda.Code.fromAsset("../lambda/document-processor"),
+      code: lambda.Code.fromAsset("../lambda/document-processor", {
+        bundling: {
+          image: lambda.Runtime.PYTHON_3_12.bundlingImage,
+          command: [
+            "bash",
+            "-c",
+            "pip install -r requirements.txt -t /asset-output --platform manylinux2014_x86_64 --only-binary=:all: --python-version 3.12 --implementation cp && cp -au . /asset-output",
+          ],
+        },
+      }),
       timeout: cdk.Duration.minutes(15),
       memorySize: 3008,
       role: bedrockAccessRole,
@@ -371,7 +380,16 @@ export class RagChatbotStack extends cdk.Stack {
       functionName: "rag-chatbot-websocket-message",
       runtime: lambda.Runtime.PYTHON_3_12,
       handler: "index.handler",
-      code: lambda.Code.fromAsset("../lambda/websocket-message"),
+      code: lambda.Code.fromAsset("../lambda/websocket-message", {
+        bundling: {
+          image: lambda.Runtime.PYTHON_3_12.bundlingImage,
+          command: [
+            "bash",
+            "-c",
+            "pip install -r requirements.txt -t /asset-output --platform manylinux2014_x86_64 --only-binary=:all: --python-version 3.12 --implementation cp && cp -au . /asset-output",
+          ],
+        },
+      }),
       timeout: cdk.Duration.seconds(30),
       memorySize: 1024,
       role: bedrockAccessRole,
@@ -401,7 +419,16 @@ export class RagChatbotStack extends cdk.Stack {
       functionName: "rag-chatbot-websocket-authorizer",
       runtime: lambda.Runtime.PYTHON_3_12,
       handler: "index.handler",
-      code: lambda.Code.fromAsset("../lambda/websocket-authorizer"),
+      code: lambda.Code.fromAsset("../lambda/websocket-authorizer", {
+        bundling: {
+          image: lambda.Runtime.PYTHON_3_12.bundlingImage,
+          command: [
+            "bash",
+            "-c",
+            "pip install -r requirements.txt -t /asset-output --platform manylinux2014_x86_64 --only-binary=:all: --python-version 3.12 --implementation cp && cp -au . /asset-output",
+          ],
+        },
+      }),
       timeout: cdk.Duration.seconds(10),
       memorySize: 256,
       environment: {
