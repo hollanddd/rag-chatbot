@@ -244,6 +244,17 @@ export class RagChatbotStack extends cdk.Stack {
       }),
     );
 
+    // Add OpenSearch Serverless permissions
+    bedrockAccessRole.addToPolicy(
+      new iam.PolicyStatement({
+        effect: iam.Effect.ALLOW,
+        actions: [
+          "aoss:APIAccessAll",
+        ],
+        resources: [`arn:aws:aoss:${this.region}:${this.account}:collection/*`],
+      }),
+    );
+
     // Data access policy for OpenSearch Serverless
     const dataAccessPolicy = new opensearch.CfnAccessPolicy(
       this,
@@ -294,7 +305,7 @@ export class RagChatbotStack extends cdk.Stack {
           command: [
             "bash",
             "-c",
-            "pip install -r requirements.txt -t /asset-output --platform manylinux2014_x86_64 --only-binary=:all: --python-version 3.12 --implementation cp && cp -au . /asset-output",
+            "pip install -r requirements.txt -t /asset-output && cp -au . /asset-output",
           ],
         },
       }),
@@ -316,6 +327,9 @@ export class RagChatbotStack extends cdk.Stack {
 
     documentsBucket.grantRead(documentProcessor);
     documentsTable.grantWriteData(documentProcessor);
+
+    // Ensure data access policy is created before Lambda tries to access OpenSearch
+    documentProcessor.node.addDependency(dataAccessPolicy);
 
     // Add S3 trigger
     documentProcessor.addEventSource(
@@ -398,7 +412,7 @@ export class RagChatbotStack extends cdk.Stack {
           command: [
             "bash",
             "-c",
-            "pip install -r requirements.txt -t /asset-output --platform manylinux2014_x86_64 --only-binary=:all: --python-version 3.12 --implementation cp && cp -au . /asset-output",
+            "pip install -r requirements.txt -t /asset-output && cp -au . /asset-output",
           ],
         },
       }),
@@ -426,6 +440,9 @@ export class RagChatbotStack extends cdk.Stack {
     chatHistoryTable.grantReadWriteData(messageHandler);
     responseCacheTable.grantReadWriteData(messageHandler);
 
+    // Ensure data access policy is created before Lambda tries to access OpenSearch
+    messageHandler.node.addDependency(dataAccessPolicy);
+
     // WebSocket authorizer
     const authorizerHandler = new lambda.Function(this, "AuthorizerHandler", {
       functionName: "rag-chatbot-websocket-authorizer",
@@ -437,7 +454,7 @@ export class RagChatbotStack extends cdk.Stack {
           command: [
             "bash",
             "-c",
-            "pip install -r requirements.txt -t /asset-output --platform manylinux2014_x86_64 --only-binary=:all: --python-version 3.12 --implementation cp && cp -au . /asset-output",
+            "pip install -r requirements.txt -t /asset-output && cp -au . /asset-output",
           ],
         },
       }),
