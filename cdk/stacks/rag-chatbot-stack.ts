@@ -200,7 +200,7 @@ export class RagChatbotStack extends cdk.Stack {
 
     // Lambda layer for common dependencies
     // const dependenciesLayer = new lambda.LayerVersion(this, 'DependenciesLayer', {
-    //   code: lambda.Code.fromAsset('lambda/layers/dependencies'),
+    //   code: lambda.Code.fromAsset('../lambda/layers/dependencies'),
     //   compatibleRuntimes: [lambda.Runtime.PYTHON_3_12],
     //   description: 'Common dependencies for Lambda functions',
     // });
@@ -276,7 +276,7 @@ export class RagChatbotStack extends cdk.Stack {
       functionName: "rag-chatbot-document-processor",
       runtime: lambda.Runtime.PYTHON_3_12,
       handler: "index.handler",
-      code: lambda.Code.fromAsset("../../lambda/document-processor"),
+      code: lambda.Code.fromAsset("../lambda/document-processor"),
       timeout: cdk.Duration.minutes(15),
       memorySize: 3008,
       role: bedrockAccessRole,
@@ -309,7 +309,7 @@ export class RagChatbotStack extends cdk.Stack {
       functionName: "rag-chatbot-chat-handler",
       runtime: lambda.Runtime.PYTHON_3_12,
       handler: "index.handler",
-      code: lambda.Code.fromAsset("lambda/chat-handler"),
+      code: lambda.Code.fromAsset("../lambda/chat-handler"),
       timeout: cdk.Duration.seconds(30),
       memorySize: 1024,
       role: bedrockAccessRole,
@@ -337,7 +337,7 @@ export class RagChatbotStack extends cdk.Stack {
       functionName: "rag-chatbot-websocket-connect",
       runtime: lambda.Runtime.PYTHON_3_12,
       handler: "index.handler",
-      code: lambda.Code.fromAsset("lambda/websocket-connect"),
+      code: lambda.Code.fromAsset("../lambda/websocket-connect"),
       timeout: cdk.Duration.seconds(10),
       memorySize: 256,
       environment: {
@@ -354,7 +354,7 @@ export class RagChatbotStack extends cdk.Stack {
       functionName: "rag-chatbot-websocket-disconnect",
       runtime: lambda.Runtime.PYTHON_3_12,
       handler: "index.handler",
-      code: lambda.Code.fromAsset("lambda/websocket-disconnect"),
+      code: lambda.Code.fromAsset("../lambda/websocket-disconnect"),
       timeout: cdk.Duration.seconds(10),
       memorySize: 256,
       environment: {
@@ -371,7 +371,7 @@ export class RagChatbotStack extends cdk.Stack {
       functionName: "rag-chatbot-websocket-message",
       runtime: lambda.Runtime.PYTHON_3_12,
       handler: "index.handler",
-      code: lambda.Code.fromAsset("lambda/websocket-message"),
+      code: lambda.Code.fromAsset("../lambda/websocket-message"),
       timeout: cdk.Duration.seconds(30),
       memorySize: 1024,
       role: bedrockAccessRole,
@@ -401,7 +401,7 @@ export class RagChatbotStack extends cdk.Stack {
       functionName: "rag-chatbot-websocket-authorizer",
       runtime: lambda.Runtime.PYTHON_3_12,
       handler: "index.handler",
-      code: lambda.Code.fromAsset("lambda/websocket-authorizer"),
+      code: lambda.Code.fromAsset("../lambda/websocket-authorizer"),
       timeout: cdk.Duration.seconds(10),
       memorySize: 256,
       environment: {
@@ -417,7 +417,7 @@ export class RagChatbotStack extends cdk.Stack {
       functionName: "rag-chatbot-document-upload",
       runtime: lambda.Runtime.PYTHON_3_12,
       handler: "index.handler",
-      code: lambda.Code.fromAsset("lambda/document-upload"),
+      code: lambda.Code.fromAsset("../lambda/document-upload"),
       timeout: cdk.Duration.seconds(10),
       memorySize: 256,
       environment: {
