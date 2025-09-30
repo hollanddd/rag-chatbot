@@ -89,42 +89,38 @@ def generate_embedding(text: str) -> List[float]:
 
 
 def create_index_if_not_exists():
-    """Create OpenSearch index with vector mapping if it doesn't exist."""
-    if not opensearch_client.indices.exists(index=INDEX_NAME):
-        index_body = {
-            'settings': {
-                'index': {
-                    'number_of_shards': 2,
-                    'number_of_replicas': 1,
-                    'knn': True,
-                    'knn.algo_param.ef_search': 512
-                }
-            },
-            'mappings': {
-                'properties': {
-                    'document_id': {'type': 'keyword'},
-                    'chunk_id': {'type': 'keyword'},
-                    'chunk_index': {'type': 'integer'},
-                    'text': {'type': 'text'},
-                    'embedding': {
-                        'type': 'knn_vector',
-                        'dimension': 1536,
-                        'method': {
-                            'name': 'hnsw',
-                            'space_type': 'cosinesimil',
-                            'engine': 'nmslib',
-                            'parameters': {
-                                'ef_construction': 512,
-                                'm': 16
+    """Create OpenSearch Serverless index with vector mapping if it doesn't exist."""
+    try:
+        if not opensearch_client.indices.exists(index=INDEX_NAME):
+            # OpenSearch Serverless uses simplified configuration
+            index_body = {
+                'settings': {
+                    'index.knn': True
+                },
+                'mappings': {
+                    'properties': {
+                        'document_id': {'type': 'keyword'},
+                        'chunk_id': {'type': 'keyword'},
+                        'chunk_index': {'type': 'integer'},
+                        'text': {'type': 'text'},
+                        'embedding': {
+                            'type': 'knn_vector',
+                            'dimension': 1536,
+                            'method': {
+                                'name': 'hnsw',
+                                'space_type': 'cosinesimil',
+                                'engine': 'faiss'
                             }
-                        }
-                    },
-                    'metadata': {'type': 'object'},
-                    'created_at': {'type': 'date'}
+                        },
+                        'metadata': {'type': 'object'},
+                        'created_at': {'type': 'date'}
+                    }
                 }
             }
-        }
-        opensearch_client.indices.create(index=INDEX_NAME, body=index_body)
+            opensearch_client.indices.create(index=INDEX_NAME, body=index_body)
+            print(f"Created index: {INDEX_NAME}")
+    except Exception as e:
+        print(f"Error creating index (may already exist): {str(e)}")
 
 
 def store_chunks_in_opensearch(document_id: str, chunks: List[str], metadata: Dict):
@@ -151,9 +147,7 @@ def store_chunks_in_opensearch(document_id: str, chunks: List[str], metadata: Di
 
         opensearch_client.index(
             index=INDEX_NAME,
-            id=chunk_id,
-            body=doc,
-            refresh=True
+            body=doc
         )
 
 
