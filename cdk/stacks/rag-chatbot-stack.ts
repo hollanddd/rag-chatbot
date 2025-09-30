@@ -305,7 +305,7 @@ export class RagChatbotStack extends cdk.Stack {
           command: [
             "bash",
             "-c",
-            "pip install -r requirements.txt -t /asset-output && cp -au . /asset-output",
+            "python -m pip install -r requirements.txt --target /asset-output --platform manylinux2014_x86_64 --only-binary=:all: && cp index.py /asset-output/",
           ],
         },
       }),
@@ -412,7 +412,7 @@ export class RagChatbotStack extends cdk.Stack {
           command: [
             "bash",
             "-c",
-            "pip install -r requirements.txt -t /asset-output && cp -au . /asset-output",
+            "pip install -r requirements.txt --target /asset-output && cp index.py /asset-output/",
           ],
         },
       }),
@@ -454,7 +454,7 @@ export class RagChatbotStack extends cdk.Stack {
           command: [
             "bash",
             "-c",
-            "pip install -r requirements.txt -t /asset-output && cp -au . /asset-output",
+            "python -m pip install -r requirements.txt --target /asset-output --platform manylinux2014_x86_64 --only-binary=:all: && cp index.py /asset-output/",
           ],
         },
       }),
